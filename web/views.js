@@ -1,12 +1,17 @@
 'use strict';
-// Hash-routed views. app.js still loads every panel; this file switches views and fills the two history panels.
+// Hash-routed views. app.js still loads every panel; this file switches views, moves the routine and
+// channel panels between the overview and their own pages, and fills the two history panels.
 (() => {
- const names=['schedule','routines','channels'];
+ const names=['today','routines','channels'];
  const isOpen=name=>!document.querySelector(`[data-view="${name}"]`).hidden;
 
  function show(){
-  const name=names.includes(location.hash.slice(1))?location.hash.slice(1):'schedule';
+  const name=names.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   document.querySelectorAll('[data-view]').forEach(v=>{v.hidden=v.dataset.view!==name});
+  // Moving (not copying) keeps one copy of each panel, so app.js ids and listeners stay valid.
+  const side=$('[data-slot="today"]');
+  if(name==='routines')$('[data-slot="routines"]').append($('#quests-panel'));else side.prepend($('#quests-panel'));
+  if(name==='channels')$('[data-slot="channels"]').append($('#channels-panel'));else side.append($('#channels-panel'));
   document.querySelectorAll('[data-nav]').forEach(a=>{
    const on=a.dataset.nav===name;
    a.classList.toggle('nav-active',on);

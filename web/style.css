@@ -70,7 +70,8 @@ nav a.nav-active { color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 
 
 /* ---------- sheets ---------- */
 .view { display: grid; gap: 24px; align-items: start; }
-.view-schedule { grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); }
+.view-today { grid-template-columns: minmax(0, 1fr) 360px; }
+.main-column, .side-column { display: grid; gap: 24px; min-width: 0; }
 .view-routines, .view-channels { grid-template-columns: 380px minmax(0, 1fr); }
 .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 22px; scroll-margin-top: 16px; }
 .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
@@ -274,7 +275,7 @@ dialog::backdrop { background: rgba(28, 43, 74, .35); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
-  .view-schedule, .view-routines, .view-channels { grid-template-columns: minmax(0, 1fr); }
+  .view-today, .view-routines, .view-channels { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
