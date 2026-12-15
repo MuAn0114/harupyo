@@ -21,7 +21,7 @@
 | --- | --- |
 | `web/` | 정적 화면과 JavaScript |
 | `was/app/` | Spring Boot 소스, Maven 설정과 테스트 |
-| `db/mysql/` | MySQL 테이블 및 세션 초기화 SQL |
+| `was/app/src/main/resources/db/migration/` | DB 테이블 SQL (Flyway 버전 파일) |
 | `apache-backend/` | WEB Dockerfile과 프록시 설정 |
 | `springboot-backend/` | WAS 멀티 스테이지 Dockerfile |
 | `docker-compose.yml` | 로컬 실행 설정 |
@@ -35,7 +35,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-기본 접속 주소는 `http://localhost:8080`입니다. DB 초기화 SQL은 **비어 있는 MySQL 볼륨을 처음 시작할 때** 실행됩니다. 기존 볼륨을 사용하면 SQL이 매번 다시 실행되지는 않습니다. 이미 사용 중인 DB에 '지금 방송 중' 기능을 추가하려면 `db/mysql/05-live-now.sql`을 한 번 직접 실행하세요. Compose 볼륨을 삭제하면 DB 데이터도 삭제될 수 있으므로 주의하세요.
+기본 접속 주소는 `http://localhost:8080`입니다. DB 테이블은 WAS가 시작할 때 Flyway가 만듭니다. 아직 적용되지 않은 버전의 SQL만 한 번씩 실행하고, 적용 기록은 DB의 `flyway_schema_history` 테이블에 남습니다. 따라서 SQL을 직접 실행할 필요가 없고, 테이블을 바꿀 때는 `V6__설명.sql`처럼 다음 번호의 파일을 추가합니다. 이미 적용된 파일은 수정하지 마세요. Flyway 도입 전에 SQL을 직접 적용한 DB는 V3까지 적용된 것으로 보고 V4부터 실행합니다. WAS의 DB 계정에는 테이블 생성·변경 권한이 필요합니다. Compose 볼륨을 삭제하면 DB 데이터도 삭제될 수 있으므로 주의하세요.
 
 ## 설정과 범위
 
