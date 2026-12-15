@@ -69,8 +69,9 @@ nav a.nav-active { color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 
 }
 
 /* ---------- sheets ---------- */
-.dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
-.main-column, .side-column { display: grid; gap: 24px; min-width: 0; }
+.view { display: grid; gap: 24px; align-items: start; }
+.view-schedule { grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); }
+.view-routines, .view-channels { grid-template-columns: 380px minmax(0, 1fr); }
 .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 22px; scroll-margin-top: 16px; }
 .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
 .panel h2 { font-size: 18px; font-weight: 700; }
@@ -147,6 +148,39 @@ nav a.nav-active { color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 
 .quest-item .small-button { opacity: 0; }
 .quest-item:hover .small-button, .quest-item .small-button:focus-visible { opacity: 1; }
 @media (hover: none) { .quest-item .small-button { opacity: 1; } }
+
+/* ---------- routine history: same weekday grid as the calendar, filled by completion ---------- */
+.history-panel .calendar-weekdays span { border-bottom: 0; padding-left: 2px; }
+.history-legend { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; color: var(--pencil); }
+.history-legend .h-cell { width: 16px; height: 16px; padding: 0; border-radius: 3px; }
+.history-legend span:first-child { margin-right: 4px; }
+.history-legend span:last-child { margin-left: 4px; }
+.history-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.h-cell {
+  height: 56px; display: flex; align-items: flex-start; padding: 5px 7px;
+  border: 1.5px solid var(--rule); border-radius: 5px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--pencil);
+}
+.h-cell.l1 { background: #fff7cc; border-color: var(--ink); color: var(--ink); }
+.h-cell.l2 { background: #ffeb80; border-color: var(--ink); color: var(--ink); }
+.h-cell.l3 { background: var(--marker); border-color: var(--ink); color: var(--ink); }
+.h-cell.l4 { background: var(--ink); border-color: var(--ink); color: var(--marker); font-weight: 700; }
+.h-cell.is-today { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink); }
+.h-cell.is-future { border-style: dashed; border-color: var(--rule-soft); }
+.history-subtitle { font-size: 16px; margin: 28px 0 8px; }
+.stat-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stat-table th, .stat-table td { padding: 9px 0; border-bottom: 1px solid var(--rule-soft); text-align: right; font-weight: 500; }
+.stat-table thead th { font-size: 12px; color: var(--pencil); font-weight: 700; border-bottom: 2px solid var(--ink); padding-top: 0; }
+.stat-table th:first-child { text-align: left; }
+.stat-table tbody th { font-weight: 500; }
+.stat-table tbody th small { margin-left: 8px; color: var(--pencil); font-size: 12px; }
+.stat-table td { width: 72px; }
+.stat-table td.has-streak { font-weight: 700; }
+
+/* ---------- broadcast history ---------- */
+.live-day + .live-day { margin-top: 18px; }
+.live-day h3 { font-size: 13px; font-weight: 700; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.live-item { display: flex; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule-soft); }
+.live-time { flex: none; width: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* ---------- channels ---------- */
 .monitor-box { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 12px; background: var(--paper); border-radius: 6px; font-size: 13px; color: var(--pencil); }
@@ -240,7 +274,7 @@ dialog::backdrop { background: rgba(28, 43, 74, .35); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
-  .dashboard { grid-template-columns: minmax(0, 1fr); }
+  .view-schedule, .view-routines, .view-channels { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .layout { grid-template-columns: minmax(0, 1fr); }

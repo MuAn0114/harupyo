@@ -11,7 +11,7 @@ public class ScheduleController {
  private final ScheduleService service;
  public ScheduleController(ScheduleService service) { this.service = service; }
  @GetMapping("/health") public Map<String,Object> health() { return service.health(); }
- @GetMapping("/schedules") public List<Map<String,Object>> schedules(@RequestParam(value="date",required=false) String date) { return service.find(date); }
+ @GetMapping("/schedules") public List<Map<String,Object>> schedules(@RequestParam(value="date",required=false) String date,@RequestParam(value="source",required=false) String source) { return source==null||source.isEmpty() ? service.find(date) : service.recent(source); }
  @GetMapping("/schedule-days") public List<Map<String,Object>> days(@RequestParam("month") String month) { return service.days(month); }
  @PostMapping("/schedules") public ResponseEntity<?> add(@RequestBody ScheduleRequest request) { service.add(request); return ResponseEntity.status(201).build(); }
  @PutMapping("/schedules/{id}") public ResponseEntity<?> edit(@PathVariable("id") long id, @RequestBody ScheduleRequest request) { return ResponseEntity.status(service.edit(id,request) == 0 ? 404 : 200).build(); }
