@@ -1,0 +1,81 @@
+'use strict';
+// Hash-routed views. app.js still loads every panel; this file switches views and fills the two history panels.
+(() => {
+ const names=['schedule','routines','channels'];
+ const isOpen=name=>!document.querySelector(`[data-view="${name}"]`).hidden;
+
+ function show(){
+  const name=names.includes(location.hash.slice(1))?location.hash.slice(1):'schedule';
+  document.querySelectorAll('[data-view]').forEach(v=>{v.hidden=v.dataset.view!==name});
+  document.querySelectorAll('[data-nav]').forEach(a=>{
+   const on=a.dataset.nav===name;
+   a.classList.toggle('nav-active',on);
+   if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  if(name==='routines')loadRoutines();
+  if(name==='channels')loadLives();
+ }
+
+ // ---------- routine history: the last 5 weeks, aligned to the weekday columns ----------
+ let routineSerial=0;
+ async function loadRoutines(){
+  const serial=++routineSerial,end=today(),start=fromDate(end);
+  start.setDate(start.getDate()-28-start.getDay());
+  try{
+   const [items,checks]=await Promise.all([api('/quests?date='+end),api(`/quests/checks?from=${localDate(start)}&to=${end}`)]);
+   if(serial===routineSerial)renderHistory(start,end,items,checks);
+  }catch(e){
+   if(serial===routineSerial)$('#routineStats').innerHTML='<div class="empty"><strong>기록을 불러오지 못했어요</strong>서버 연결을 확인하고 다시 시도해주세요.</div>';
+  }
+ }
+
+ function renderHistory(start,end,items,checks){
+  const perDay=new Map(),perRoutine=new Map();
+  checks.forEach(c=>{
+   const id=c.questId??c.questid;
+   perDay.set(c.date,(perDay.get(c.date)||0)+1);
+   if(!perRoutine.has(id))perRoutine.set(id,new Set());
+   perRoutine.get(id).add(c.date);
+  });
+  // shortcut: routines have no creation date, so each day is measured against today's routine count; add created_at to quests if past days must be exact.
+  const total=items.length,cells=[],d=new Date(start);
+  while(localDate(d)<=end){
+   const key=localDate(d),done=perDay.get(key)||0,ratio=total?done/total:0;
+   const level=ratio===0?0:ratio<1/3?1:ratio<2/3?2:ratio<1?3:4;
+   cells.push(`<span class="h-cell l${level}${key===end?' is-today':''}" role="img" aria-label="${esc(labelDate(key))}: ${total} 중 ${Math.min(done,total)}개 완료">${d.getDate()}</span>`);
+   d.setDate(d.getDate()+1);
+  }
+  while(cells.length%7)cells.push('<span class="h-cell is-future" aria-hidden="true"></span>');
+  $('#routineHistory').innerHTML=cells.join('');
+
+  if(!total){$('#routineStats').innerHTML='<div class="empty">루틴을 추가하면 여기에 기록이 쌓여요.</div>';return;}
+  // Today not done yet keeps yesterday's streak alive. shortcut: streaks cap at the 5-week window fetched above.
+  const streak=set=>{const x=fromDate(end);if(!set.has(end))x.setDate(x.getDate()-1);let n=0;while(set.has(localDate(x))){n++;x.setDate(x.getDate()-1)}return n};
+  $('#routineStats').innerHTML=`<table class="stat-table"><thead><tr><th scope="col">루틴</th><th scope="col">연속</th><th scope="col">5주간</th></tr></thead><tbody>${items.map(x=>{
+   const set=perRoutine.get(x.id)||new Set(),n=streak(set);
+   return `<tr><th scope="row">${esc(x.title)}<small>${esc(x.game)}</small></th><td class="${n?'has-streak':''}">${n?n+'일':'—'}</td><td>${set.size}일</td></tr>`;
+  }).join('')}</tbody></table>`;
+ }
+
+ // ---------- broadcast history ----------
+ let liveSerial=0;
+ async function loadLives(){
+  const serial=++liveSerial;
+  try{
+   const items=await api('/schedules?source='+encodeURIComponent('치지직'));
+   if(serial!==liveSerial)return;
+   if(!items.length){$('#liveHistory').innerHTML='<div class="empty"><strong>아직 감지된 방송이 없어요</strong>채널을 등록해두면 방송이 시작될 때 여기에 기록돼요.</div>';return;}
+   const days=new Map();
+   items.forEach(x=>{if(!days.has(x.date))days.set(x.date,[]);days.get(x.date).push(x)});
+   $('#liveHistory').innerHTML=[...days].map(([date,list])=>`<div class="live-day"><h3>${esc(labelDate(date))}</h3>${list.map(x=>`<div class="live-item"><span class="live-time">${esc(x.startTime)}</span><span>${esc(x.title)}</span></div>`).join('')}</div>`).join('');
+  }catch(e){
+   if(serial===liveSerial)$('#liveHistory').innerHTML='<div class="empty"><strong>방송 기록을 불러오지 못했어요</strong>서버 연결을 확인하고 다시 시도해주세요.</div>';
+  }
+ }
+
+ // app.js re-renders these lists after every change and refresh; follow it while the view is open.
+ new MutationObserver(()=>{if(isOpen('routines'))loadRoutines()}).observe($('#quests'),{childList:true});
+ new MutationObserver(()=>{if(isOpen('channels'))loadLives()}).observe($('#channels'),{childList:true});
+ window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
+ show();
+})();

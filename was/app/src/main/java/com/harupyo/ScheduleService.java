@@ -15,6 +15,10 @@ public class ScheduleService {
   if (date != null && !date.isEmpty()) { try { LocalDate.parse(date); } catch(Exception e) { throw new IllegalArgumentException("날짜를 확인해주세요."); } }
   return repository.find(date);
  }
+ public List<Map<String,Object>> recent(String source) {
+  if(source.length()>20) throw new IllegalArgumentException("출처를 확인해주세요.");
+  return repository.recent(source);
+ }
  public List<Map<String,Object>> days(String month) {
   YearMonth period;
   try { period = YearMonth.parse(month); } catch(Exception e) { throw new IllegalArgumentException("월을 확인해주세요."); }

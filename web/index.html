@@ -10,15 +10,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
+<script src="views.js" defer></script>
 </head>
 <body>
 <div class="layout">
   <aside class="sidebar">
     <div class="brand"><span class="brand-icon" aria-hidden="true">하</span><strong>하루표</strong></div>
     <nav aria-label="주요 메뉴">
-      <a class="nav-active" href="#calendar">전체 일정</a>
-      <a href="#quests-panel">매일 루틴</a>
-      <a href="#channels-panel">방송 알리미</a>
+      <a href="#schedule" data-nav="schedule">일정</a>
+      <a href="#routines" data-nav="routines">매일 루틴</a>
+      <a href="#channels" data-nav="channels">방송 알리미</a>
     </nav>
   </aside>
 
@@ -35,8 +36,7 @@
         <h1 id="introDate"></h1>
       </div>
 
-      <div class="dashboard">
-        <div class="main-column">
+      <div class="view view-schedule" data-view="schedule">
           <section class="panel calendar-panel" id="calendar" aria-labelledby="calendarTitle">
             <div class="panel-heading">
               <h2 id="calendarTitle" class="visually-hidden">월간 캘린더</h2>
@@ -64,9 +64,9 @@
             </div>
             <div id="schedules" aria-live="polite"><div class="empty">일정을 불러오는 중이에요.</div></div>
           </section>
-        </div>
+      </div>
 
-        <div class="side-column">
+      <div class="view view-routines" data-view="routines" hidden>
           <section class="panel quest-panel" id="quests-panel" aria-labelledby="questTitle">
             <div class="panel-heading">
               <div>
@@ -87,6 +87,22 @@
             </details>
           </section>
 
+          <section class="panel history-panel" aria-labelledby="historyTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 id="historyTitle">지난 5주</h2>
+                <p>루틴을 많이 끝낸 날일수록 진하게 칠해져요.</p>
+              </div>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div id="routineHistory" class="history-grid"></div>
+            <div class="history-legend" aria-hidden="true"><span>적게</span><i class="h-cell l1"></i><i class="h-cell l2"></i><i class="h-cell l3"></i><i class="h-cell l4"></i><span>모두 완료</span></div>
+            <h3 class="history-subtitle">루틴별 기록</h3>
+            <div id="routineStats" aria-live="polite"></div>
+          </section>
+      </div>
+
+      <div class="view view-channels" data-view="channels" hidden>
           <section class="panel channel-panel" id="channels-panel" aria-labelledby="channelTitle">
             <div class="panel-heading">
               <div>
@@ -113,7 +129,16 @@
               </details>
             </details>
           </section>
-        </div>
+
+          <section class="panel live-panel" aria-labelledby="liveTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 id="liveTitle">감지된 방송</h2>
+                <p>등록한 채널에서 감지해 일정에 넣은 방송이에요. 최근 100개까지 보여요.</p>
+              </div>
+            </div>
+            <div id="liveHistory" aria-live="polite"><div class="empty">방송 기록을 불러오는 중이에요.</div></div>
+          </section>
       </div>
     </main>
   </div>

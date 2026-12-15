@@ -65,6 +65,10 @@ class ApiTest {
   assertEquals(404,B.json("PUT","/api/quests/"+qid+"/check",Map.of("date","2026-11-12","completed",true)).statusCode());
   assertEquals(404,B.json("DELETE","/api/quests/"+qid,null).statusCode());
   assertEquals(200,A.json("PUT","/api/quests/"+qid+"/check",Map.of("date","2026-11-12","completed",true)).statusCode());
+  assertEquals(1,mapper.readTree(A.req("GET","/api/quests/checks?from=2026-11-01&to=2026-11-30",null,false,null).body()).size());
+  assertEquals(0,mapper.readTree(B.req("GET","/api/quests/checks?from=2026-11-01&to=2026-11-30",null,false,null).body()).size());
+  assertEquals(400,A.req("GET","/api/quests/checks?from=2026-11-30&to=2026-11-01",null,false,null).statusCode());
+  assertEquals(400,A.req("GET","/api/quests/checks?from=2024-01-01&to=2026-11-01",null,false,null).statusCode());
   assertEquals(201,A.json("POST","/api/channels",Map.of("channelId","same_channel","name","streamer")).statusCode());
   assertEquals(404,B.req("GET","/api/channels/same_channel/profile",null,false,null).statusCode());
   assertEquals(404,B.json("DELETE","/api/channels/same_channel",null).statusCode());
@@ -91,6 +95,8 @@ class ApiTest {
   assertEquals(0,mapper.readTree(B.req("GET","/api/channels",null,false,null).body()).path("channels").size());
   lives.save("live2_"+suffix,"same_channel","streamer","fixture",LocalDateTime.of(2026,10,2,12,0));
   assertEquals(1,mapper.readTree(A.req("GET","/api/schedules?date=2026-10-02",null,false,null).body()).size());
+  var detected=mapper.readTree(A.req("GET","/api/schedules?source="+URLEncoder.encode("치지직","UTF-8"),null,false,null).body());
+  assertEquals(3,detected.size());assertEquals("2026-10-02",detected.get(0).path("date").asText());
   assertEquals(0,mapper.readTree(B.req("GET","/api/schedules?date=2026-10-02",null,false,null).body()).size());
   assertEquals(204,A.json("POST","/api/auth/logout",null).statusCode());
   assertEquals(401,A.req("GET","/api/schedules",null,false,null).statusCode());
