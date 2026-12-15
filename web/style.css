@@ -121,17 +121,34 @@ nav a.nav-active { color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 
 .source { border-color: var(--live); color: var(--live); }
 .item-actions { display: flex; gap: 4px; }
 
-/* ---------- quests: completed ones get highlighted ---------- */
-.quest-count { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.progress-track { height: 8px; background: var(--rule-soft); border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
-#questProgress { height: 100%; width: 0; background: var(--marker); box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 4px; transition: width .4s ease; }
-.quest-group + .quest-group { margin-top: 14px; }
-.quest-group h3 { font-size: 13px; font-weight: 700; color: var(--pencil); padding-bottom: 4px; border-bottom: 1px solid var(--rule-soft); }
-.quest-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; }
-.quest-item label { display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
-.quest-item input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--ink); }
+/* ---------- daily routine: one box per routine, filled with marker when done ---------- */
+.quest-score { text-align: right; }
+.quest-score strong { display: block; font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.quest-score small { color: var(--pencil); font-size: 12px; white-space: nowrap; }
+.routine-track { display: flex; gap: 4px; margin-bottom: 20px; }
+.routine-track:empty { display: none; }
+.routine-track i { flex: 1; height: 14px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--sheet); transition: background-color .25s ease; }
+.routine-track i.on { background: var(--marker); }
+.quest-group + .quest-group { margin-top: 16px; }
+.quest-group h3 { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.quest-group h3 span { color: var(--pencil); font-weight: 500; font-variant-numeric: tabular-nums; }
+.quest-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--rule-soft); }
+.quest-item label { display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 0; }
+.quest-item input {
+  appearance: none; -webkit-appearance: none; flex: none; margin: 0;
+  width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 5px; background: var(--sheet) center / 14px no-repeat;
+  transition: background-color .15s ease;
+}
+.quest-item input:hover { background-color: var(--paper); }
+.quest-item input:checked {
+  background-color: var(--marker);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.5 5.5 11 12 3.5' fill='none' stroke='%231c2b4a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
 .quest-item span { overflow-wrap: anywhere; }
-.quest-item.done span { background: linear-gradient(transparent 45%, var(--marker) 45%, var(--marker) 90%, transparent 90%); }
+.quest-item.done span { color: var(--pencil); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.quest-item .small-button { opacity: 0; }
+.quest-item:hover .small-button, .quest-item .small-button:focus-visible { opacity: 1; }
+@media (hover: none) { .quest-item .small-button { opacity: 1; } }
 
 /* ---------- channels ---------- */
 .monitor-box { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 12px; background: var(--paper); border-radius: 6px; font-size: 13px; color: var(--pencil); }
