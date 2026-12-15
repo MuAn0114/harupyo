@@ -24,7 +24,7 @@ class ApiTest {
   @org.springframework.context.annotation.Bean @org.springframework.context.annotation.Primary
   ChzzkClient fakeClient() { var m=new ObjectMapper(); return new ChzzkClient(m) {
    @Override public com.fasterxml.jackson.databind.JsonNode fetchLive(String id) throws java.io.IOException {
-    return m.readTree("{\"status\":\"OPEN\",\"liveId\":\"fixture_monitor\",\"openDate\":\"2026-09-01T12:00:00\",\"liveTitle\":\"fixture\"}");
+    return m.readTree("{\"status\":\"OPEN\",\"liveId\":\"fixture_monitor\",\"openDate\":\"2026-09-01T12:00:00\",\"liveTitle\":\"fixture\",\"liveImageUrl\":\"https://example.test/image_{type}.jpg\",\"concurrentUserCount\":123}");
    }
   }; }
  }
@@ -77,6 +77,10 @@ class ApiTest {
   db.update("UPDATE monitor_coordination SET next_poll_at=NULL WHERE monitor_id=1");
   monitor.poll();
   assertEquals(1,mapper.readTree(A.req("GET","/api/schedules?date=2026-09-01",null,false,null).body()).size());
+  var liveChannel=mapper.readTree(A.req("GET","/api/channels",null,false,null).body()).path("channels").get(0);
+  assertTrue(liveChannel.path("live").asBoolean());assertEquals(123,liveChannel.path("viewers").asInt());assertTrue(liveChannel.toString().contains("https://example.test/image_480.jpg"));
+  db.update("UPDATE live_now SET checked_at=?",java.sql.Timestamp.valueOf(LocalDateTime.now().minusHours(1)));
+  assertFalse(mapper.readTree(A.req("GET","/api/channels",null,false,null).body()).path("channels").get(0).path("live").asBoolean());
   assertEquals(1,mapper.readTree(B.req("GET","/api/schedules?date=2026-09-01",null,false,null).body()).size());
   assertNotNull(db.queryForObject("SELECT next_poll_at FROM monitor_coordination WHERE monitor_id=1", java.sql.Timestamp.class));
   monitor.poll(); // The saved, future deadline must suppress another execution.

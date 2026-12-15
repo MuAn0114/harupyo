@@ -42,7 +42,7 @@ public class ChzzkClient {
   if(!content.isObject() || !channelId.equals(content.path("channelId").asText())) throw new IOException("unexpected channel response");
   return safeImageUrl(content.path("channelImageUrl").asText(""));
  }
- private String safeImageUrl(String value) {
+ String safeImageUrl(String value) {
   try {
    if(value.length()>2048) return "";
    java.net.URI uri=java.net.URI.create(value);

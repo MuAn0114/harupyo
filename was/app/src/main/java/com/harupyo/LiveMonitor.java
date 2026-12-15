@@ -51,8 +51,9 @@ public class LiveMonitor {
      if (channelId == null || !channelId.matches("[a-zA-Z0-9_-]{1,64}")) throw new IOException("채널 ID 오류");
      JsonNode live = client.fetchLive(channelId);
      String status = live.path("status").asText();
-     if ("OPEN".equals(status)) saveLive(live, channelId, name);
-     else if (!"CLOSE".equals(status) && !"CLOSED".equals(status)) throw new IOException("알 수 없는 방송 상태");
+     if ("OPEN".equals(status)) { saveNow(live, channelId); saveLive(live, channelId, name); }
+     else if ("CLOSE".equals(status) || "CLOSED".equals(status)) lives.clearLive(channelId);
+     else throw new IOException("알 수 없는 방송 상태");
      checked++;
     } catch (Exception e) {
      errors++;
@@ -67,6 +68,14 @@ public class LiveMonitor {
    throw e;
   }
  }
+
+ private void saveNow(JsonNode live, String channelId) {
+  // Thumbnails come as a template with a {type} size slot; 480 is enough for a card.
+  String image = client.safeImageUrl(live.path("liveImageUrl").asText("").replace("{type}", "480"));
+  lives.setLive(channelId, cut(live.path("liveTitle").asText(""), 200), image, Math.max(0, live.path("concurrentUserCount").asInt(0)),
+    cut(live.path("liveCategoryValue").asText(""), 100), LocalDateTime.now(ZoneId.of("Asia/Seoul")));
+ }
+ private static String cut(String value, int max) { return value.length() <= max ? value : value.substring(0, max); }
 
  private void saveLive(JsonNode live, String channelId, String name) {
   String id = live.path("liveId").asText("");

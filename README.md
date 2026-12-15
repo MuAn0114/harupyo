@@ -35,7 +35,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-기본 접속 주소는 `http://localhost:8080`입니다. DB 초기화 SQL은 **비어 있는 MySQL 볼륨을 처음 시작할 때** 실행됩니다. 기존 볼륨을 사용하면 SQL이 매번 다시 실행되지는 않습니다. Compose 볼륨을 삭제하면 DB 데이터도 삭제될 수 있으므로 주의하세요.
+기본 접속 주소는 `http://localhost:8080`입니다. DB 초기화 SQL은 **비어 있는 MySQL 볼륨을 처음 시작할 때** 실행됩니다. 기존 볼륨을 사용하면 SQL이 매번 다시 실행되지는 않습니다. 이미 사용 중인 DB에 '지금 방송 중' 기능을 추가하려면 `db/mysql/05-live-now.sql`을 한 번 직접 실행하세요. Compose 볼륨을 삭제하면 DB 데이터도 삭제될 수 있으므로 주의하세요.
 
 ## 설정과 범위
 

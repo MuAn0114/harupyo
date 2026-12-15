@@ -58,10 +58,12 @@ async function channelImage(id){
  });
  if(profileCache.size>=512)profileCache.clear(); profileCache.set(id,{pending});return pending;
 }
+const liveUrl=id=>'https://chzzk.naver.com/live/'+encodeURIComponent(id);
 function renderChannels(data){
+ data.channels.sort((a,b)=>Boolean(b.live)-Boolean(a.live));
  $('#monitorBox').hidden=data.channels.length===0;
  $('#monitor').textContent=data.monitor||'감지 상태를 확인할 수 없어요.';
- $('#channels').innerHTML=data.channels.length?data.channels.map(x=>`<div class="channel-item">${avatar(x.name)}<div class="channel-info"><strong>${esc(x.name)}</strong></div><button class="small-button danger" data-cdel="${esc(x.channelId)}" aria-label="${esc(x.name)} 채널 삭제">삭제</button></div>`).join(''):'<div class="empty">등록한 채널이 없어요.</div>';
+ $('#channels').innerHTML=data.channels.length?data.channels.map(x=>`<div class="channel-item">${avatar(x.name)}<div class="channel-info"><strong>${esc(x.name)}</strong>${x.live?`<a class="live-badge" href="${esc(liveUrl(x.channelId))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x.name)} 방송 보러 가기 (새 탭)">방송 중</a>`:''}</div><button class="small-button danger" data-cdel="${esc(x.channelId)}" aria-label="${esc(x.name)} 채널 삭제">삭제</button></div>`).join(''):'<div class="empty">등록한 채널이 없어요.</div>';
  const entries=$('#channels').querySelectorAll('.channel-item');
  data.channels.forEach((x,i)=>{const row=entries[i];channelImage(x.channelId).then(url=>{if(row?.isConnected && url)row.querySelector('.avatar').outerHTML=avatar(x.name,url)})});
 }

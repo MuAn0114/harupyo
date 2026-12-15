@@ -2,7 +2,8 @@
 // Hash-routed views. app.js still loads every panel; this file switches views, moves the routine and
 // channel panels between the overview and their own pages, and fills the two history panels.
 (() => {
- const names=['today','routines','channels'];
+ // Hash names must not match an element id, or the browser scrolls to that element.
+ const names=['today','routines','live'];
  const isOpen=name=>!document.querySelector(`[data-view="${name}"]`).hidden;
 
  function show(){
@@ -11,14 +12,14 @@
   // Moving (not copying) keeps one copy of each panel, so app.js ids and listeners stay valid.
   const side=$('[data-slot="today"]');
   if(name==='routines')$('[data-slot="routines"]').append($('#quests-panel'));else side.prepend($('#quests-panel'));
-  if(name==='channels')$('[data-slot="channels"]').append($('#channels-panel'));else side.append($('#channels-panel'));
+  if(name==='live')$('[data-slot="live"]').append($('#channels-panel'));else side.append($('#channels-panel'));
   document.querySelectorAll('[data-nav]').forEach(a=>{
    const on=a.dataset.nav===name;
    a.classList.toggle('nav-active',on);
    if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   if(name==='routines')loadRoutines();
-  if(name==='channels')loadLives();
+  if(name==='live')loadLives();
  }
 
  // ---------- routine history: the last 5 weeks, aligned to the weekday columns ----------
@@ -62,10 +63,28 @@
   }).join('')}</tbody></table>`;
  }
 
- // ---------- broadcast history ----------
+ // ---------- live now + broadcast history ----------
+ function renderNow(channels){
+  const live=channels.filter(x=>x.live);
+  if(!channels.length){$('#liveNow').innerHTML='<div class="empty"><strong>등록한 채널이 없어요</strong>왼쪽에서 채널을 등록하면 방송 상태를 보여드려요.</div>';return;}
+  if(!live.length){$('#liveNow').innerHTML='<div class="empty"><strong>지금 방송 중인 채널이 없어요</strong>방송이 시작되면 5분 안에 여기에 나타나요.</div>';return;}
+  $('#liveNow').innerHTML=live.map(x=>{
+   const url=esc(liveUrl(x.channelId)),img=safeImageUrl(x.liveImageUrl||'');
+   return `<a class="now-card" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x.name)} 방송 보러 가기 (새 탭)">
+    <span class="now-thumb">${img?`<img class="now-image" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<span class="now-badge">방송 중</span></span>
+    <span class="now-body"><strong>${esc(x.name)}</strong><span class="now-title">${esc(x.liveTitle||'제목 없는 방송')}</span>
+    <span class="now-meta">${x.category?`<span>${esc(x.category)}</span>`:''}<span>${Number(x.viewers||0).toLocaleString('ko-KR')}명 시청 중</span></span></span></a>`;
+  }).join('');
+ }
+ // Thumbnails can expire or be withheld (e.g. age-restricted streams); fall back to the empty frame.
+ document.addEventListener('error',e=>{if(e.target.classList?.contains('now-image'))e.target.remove()},true);
+
  let liveSerial=0;
  async function loadLives(){
   const serial=++liveSerial;
+  api('/channels').then(data=>{if(serial===liveSerial)renderNow(data.channels)}).catch(()=>{
+   if(serial===liveSerial)$('#liveNow').innerHTML='<div class="empty"><strong>방송 상태를 불러오지 못했어요</strong>서버 연결을 확인하고 다시 시도해주세요.</div>';
+  });
   try{
    const items=await api('/schedules?source='+encodeURIComponent('치지직'));
    if(serial!==liveSerial)return;
@@ -80,7 +99,7 @@
 
  // app.js re-renders these lists after every change and refresh; follow it while the view is open.
  new MutationObserver(()=>{if(isOpen('routines'))loadRoutines()}).observe($('#quests'),{childList:true});
- new MutationObserver(()=>{if(isOpen('channels'))loadLives()}).observe($('#channels'),{childList:true});
+ new MutationObserver(()=>{if(isOpen('live'))loadLives()}).observe($('#channels'),{childList:true});
  window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
  show();
 })();
