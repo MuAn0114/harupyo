@@ -17,7 +17,7 @@
     <div class="brand"><span class="brand-icon" aria-hidden="true">하</span><strong>하루표</strong></div>
     <nav aria-label="주요 메뉴">
       <a class="nav-active" href="#calendar">전체 일정</a>
-      <a href="#quests-panel">일일 퀘스트</a>
+      <a href="#quests-panel">매일 루틴</a>
       <a href="#channels-panel">방송 알리미</a>
       <button class="settings-menu" id="openSettings" type="button" aria-haspopup="dialog" aria-controls="settingsModal">설정</button>
     </nav>
@@ -70,19 +70,19 @@
           <section class="panel quest-panel" id="quests-panel" aria-labelledby="questTitle">
             <div class="panel-heading">
               <div>
-                <h2 id="questTitle">일일 퀘스트</h2>
+                <h2 id="questTitle">매일 루틴</h2>
                 <p id="questDate"></p>
               </div>
-              <strong id="questCount" class="quest-count">—</strong>
+              <div class="quest-score"><strong id="questCount">—</strong><small id="questSummary"></small></div>
             </div>
-            <div class="progress-track" aria-hidden="true"><div id="questProgress"></div></div>
-            <div id="quests" aria-live="polite"><div class="empty">퀘스트를 불러오는 중이에요.</div></div>
+            <div id="questProgress" class="routine-track" aria-hidden="true"></div>
+            <div id="quests" aria-live="polite"><div class="empty">루틴을 불러오는 중이에요.</div></div>
             <details class="add-details">
-              <summary>퀘스트 추가</summary>
+              <summary>루틴 추가</summary>
               <form id="questForm" class="form-stack">
-                <label>게임 이름<input name="game" maxlength="50" placeholder="예: 로스트아크" required></label>
-                <label>퀘스트 이름<input name="title" maxlength="120" placeholder="예: 일일 의뢰 완료" required></label>
-                <button class="btn primary">퀘스트 추가</button>
+                <label>시간대<select name="game" required><option>아침</option><option>오후</option><option>저녁</option><option>자기 전</option><option>언제든</option></select></label>
+                <label>할 일<input name="title" maxlength="120" placeholder="예: 물 한 잔 마시기" required></label>
+                <button class="btn primary">루틴 추가</button>
               </form>
             </details>
           </section>
