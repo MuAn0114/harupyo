@@ -19,7 +19,7 @@
     <nav aria-label="주요 메뉴">
       <a href="#today" data-nav="today">오늘</a>
       <a href="#routines" data-nav="routines">매일 루틴</a>
-      <a href="#channels" data-nav="channels">방송 알리미</a>
+      <a href="#live" data-nav="live">방송 알리미</a>
     </nav>
   </aside>
 
@@ -133,8 +133,19 @@
           </section>
       </div>
 
-      <div class="view view-channels" data-view="channels" hidden>
-        <div data-slot="channels"></div>
+      <div class="view view-channels" data-view="live" hidden>
+        <div data-slot="live"></div>
+        <div class="main-column">
+          <section class="panel now-panel" aria-labelledby="nowTitle">
+            <div class="panel-heading">
+              <div>
+                <h2 id="nowTitle">지금 방송 중</h2>
+                <p>등록한 채널을 5분마다 확인해요. 카드를 누르면 치지직에서 방송이 열려요.</p>
+              </div>
+            </div>
+            <div id="liveNow" class="now-grid" aria-live="polite"><div class="empty">방송 상태를 불러오는 중이에요.</div></div>
+          </section>
+
           <section class="panel live-panel" aria-labelledby="liveTitle">
             <div class="panel-heading">
               <div>
@@ -144,6 +155,7 @@
             </div>
             <div id="liveHistory" aria-live="polite"><div class="empty">방송 기록을 불러오는 중이에요.</div></div>
           </section>
+        </div>
       </div>
     </main>
   </div>

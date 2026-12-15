@@ -6,6 +6,12 @@ import org.springframework.stereotype.Repository;
 public class LiveRepository {
  private final JdbcTemplate db;
  public LiveRepository(JdbcTemplate db) { this.db=db; }
+ // Delete-then-insert is safe here: MonitorCoordinator lets only one worker poll at a time.
+ public void setLive(String channelId,String title,String imageUrl,int viewers,String category,LocalDateTime checkedAt) {
+  db.update("DELETE FROM live_now WHERE channel_id=?",channelId);
+  db.update("INSERT INTO live_now(channel_id,live_title,image_url,viewers,category,checked_at) VALUES(?,?,?,?,?,?)",channelId,title,imageUrl,viewers,category,checkedAt);
+ }
+ public void clearLive(String channelId) { db.update("DELETE FROM live_now WHERE channel_id=?",channelId); }
  public boolean seen(String id) { return db.queryForObject("SELECT COUNT(*) FROM detected_lives WHERE live_id=?",Integer.class,id)>0; }
  @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.NESTED)
  public void save(String id,String channelId,String name,String detail,LocalDateTime start) {

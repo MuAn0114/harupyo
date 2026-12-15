@@ -14,6 +14,7 @@ services:
       - ./db/mysql/02-monitor.sql:/docker-entrypoint-initdb.d/02-monitor.sql:ro
       - ./db/mysql/03-members.sql:/docker-entrypoint-initdb.d/03-members.sql:ro
       - ./db/mysql/04-spring-session.sql:/docker-entrypoint-initdb.d/04-spring-session.sql:ro
+      - ./db/mysql/05-live-now.sql:/docker-entrypoint-initdb.d/05-live-now.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
